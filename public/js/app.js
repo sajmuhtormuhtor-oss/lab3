@@ -3026,7 +3026,50 @@ __webpack_require__.r(__webpack_exports__);
 
 window.$ = window.jQuery = (jquery__WEBPACK_IMPORTED_MODULE_0___default());
 window.bootstrap = bootstrap__WEBPACK_IMPORTED_MODULE_1__;
-console.log('Bootstrap', bootstrap__WEBPACK_IMPORTED_MODULE_1__.Tooltip.VERSION, '| jQuery', (jquery__WEBPACK_IMPORTED_MODULE_0___default().fn.jquery));
+jquery__WEBPACK_IMPORTED_MODULE_0___default()(function () {
+  var modalEl = document.getElementById('detailsModal');
+  if (!modalEl) return;
+  var modal = new bootstrap__WEBPACK_IMPORTED_MODULE_1__.Modal(modalEl);
+  var $links = jquery__WEBPACK_IMPORTED_MODULE_0___default()('.card__more');
+  var current = 0;
+  var requestId = 0;
+
+  // Загружаем содержимое окна из действия show контроллера
+  function load(index) {
+    var total = $links.length;
+    current = (index + total) % total;
+    var id = ++requestId;
+    jquery__WEBPACK_IMPORTED_MODULE_0___default()('#modalCounter').text("".concat(current + 1, " / ").concat(total));
+    jquery__WEBPACK_IMPORTED_MODULE_0___default()('#modalBody').html('<div class="text-center py-5"><div class="spinner-border" role="status"></div></div>');
+    jquery__WEBPACK_IMPORTED_MODULE_0___default().get($links.eq(current).attr('href')).done(function (html) {
+      if (id === requestId) jquery__WEBPACK_IMPORTED_MODULE_0___default()('#modalBody').html(html);
+    }).fail(function () {
+      if (id === requestId) {
+        jquery__WEBPACK_IMPORTED_MODULE_0___default()('#modalBody').html('<div class="alert alert-danger mb-0">Не удалось загрузить данные.</div>');
+      }
+    });
+  }
+
+  // Клик по «Подробнее»: окно вместо перехода на страницу
+  $links.on('click', function (e) {
+    e.preventDefault();
+    load($links.index(this));
+    modal.show();
+  });
+  jquery__WEBPACK_IMPORTED_MODULE_0___default()('#modalPrev').on('click', function () {
+    return load(current - 1);
+  });
+  jquery__WEBPACK_IMPORTED_MODULE_0___default()('#modalNext').on('click', function () {
+    return load(current + 1);
+  });
+
+  // Стрелки на клавиатуре, пока окно открыто
+  jquery__WEBPACK_IMPORTED_MODULE_0___default()(document).on('keydown', function (e) {
+    if (!jquery__WEBPACK_IMPORTED_MODULE_0___default()(modalEl).hasClass('show')) return;
+    if (e.key === 'ArrowRight') load(current + 1);
+    if (e.key === 'ArrowLeft') load(current - 1);
+  });
+});
 
 /***/ }),
 
