@@ -96,15 +96,19 @@ class CupWinnerController extends Controller
     // Валидация данных формы (Validation Rules)
     private function validated(Request $request, ?CupWinner $winner = null): array
     {
+        $currentYear = now()->year;
+
         return $request->validate([
             'year' => [
                 'required',
                 'integer',
-                'between:1997,2100',
+                // с нулевого года и не позже текущего
+                'between:0,' . $currentYear,
                 // один победитель на год, удалённые (soft delete) не считаются
                 Rule::unique('cup_winners', 'year')->ignore($winner?->id)->whereNull('deleted_at'),
             ],
-            'final_date' => ['required', 'date'],
+            // дата финала: не позже сегодняшнего дня
+            'final_date' => ['required', 'date', 'before_or_equal:today'],
             'venue' => ['required', 'string', 'max:100'],
             'country' => ['required', 'string', 'max:100'],
             'winner' => ['required', 'string', 'max:100'],
@@ -155,6 +159,7 @@ class CupWinnerController extends Controller
             'integer' => 'Поле «:attribute» должно быть целым числом.',
             'between' => 'Поле «:attribute» должно быть от :min до :max.',
             'date' => 'Поле «:attribute» должно быть корректной датой.',
+            'before_or_equal' => 'Поле «:attribute» не может быть позже сегодняшнего дня.',
             'max' => [
                 'string' => 'Поле «:attribute» не должно быть длиннее :max символов.',
                 'file' => 'Файл в поле «:attribute» не должен быть больше 2 МБ.',

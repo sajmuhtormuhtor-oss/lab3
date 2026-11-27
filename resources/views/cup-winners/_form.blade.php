@@ -1,5 +1,7 @@
 @php
     $isEdit = $winner->exists;
+    $currentYear = now()->year;
+    $today = now()->format('Y-m-d');
 @endphp
 
 <div class="row">
@@ -14,21 +16,21 @@
             <div class="row g-3">
                 <div class="col-md-6">
                     <label for="year" class="form-label">Год</label>
-                    <input type="number" id="year" name="year" min="1997" max="2100" required
+                    <input type="number" id="year" name="year" min="0" max="{{ $currentYear }}" required
                            class="form-control @error('year') is-invalid @enderror"
                            value="{{ old('year', $winner->year) }}">
                     <div class="invalid-feedback">
-                        @error('year') {{ $message }} @else Введите год от 1997 до 2100. @enderror
+                        @error('year') {{ $message }} @else Введите год от 0 до {{ $currentYear }}. @enderror
                     </div>
                 </div>
 
                 <div class="col-md-6">
                     <label for="final_date" class="form-label">Дата начала финала</label>
-                    <input type="date" id="final_date" name="final_date" required
+                    <input type="date" id="final_date" name="final_date" max="{{ $today }}" required
                            class="form-control @error('final_date') is-invalid @enderror"
                            value="{{ old('final_date', $winner->final_date?->format('Y-m-d')) }}">
                     <div class="invalid-feedback">
-                        @error('final_date') {{ $message }} @else Укажите дату. @enderror
+                        @error('final_date') {{ $message }} @else Укажите дату не позже сегодняшней. @enderror
                     </div>
                 </div>
 
