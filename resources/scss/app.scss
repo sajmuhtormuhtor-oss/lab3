@@ -1,0 +1,199 @@
+@use "sass:color";
+
+// =====================================================
+// 1. ПЕРЕМЕННЫЕ (цветовая схема из ЛР1-ЛР2)
+// =====================================================
+$color-header: #226e75;   // шапка
+$color-accent: #0f4a4d;   // квадрат K, кнопки, метки
+$color-bg:     #f1faee;
+$color-text:   #1d3557;
+$color-card:   #a8dadc;   // самый светлый цвет карточки
+$color-white:  #ffffff;
+
+$cards-count: 5;
+$color-step: 9%;
+
+// =====================================================
+// 2. НАСТРОЙКА BOOTSTRAP (до подключения Bootstrap)
+// =====================================================
+$primary:    $color-header;
+$body-bg:    $color-bg;
+$body-color: $color-text;
+
+$grid-breakpoints: (
+  xs: 0,
+  sm: 576px,
+  md: 768px,
+  lg: 992px,
+  xl: 1200px,
+  xxl: 1400px,
+  xxxl: 1600px
+);
+
+$container-max-widths: (
+  sm: 540px,
+  md: 720px,
+  lg: 960px,
+  xl: 1140px,
+  xxl: 1320px,
+  xxxl: 1500px
+);
+
+// =====================================================
+// 3. ПОДКЛЮЧЕНИЕ BOOTSTRAP И ИКОНОК
+// =====================================================
+@import "bootstrap/scss/bootstrap";
+
+$fa-font-path: "../webfonts";
+@import "@fortawesome/fontawesome-free/scss/fontawesome";
+@import "@fortawesome/fontawesome-free/scss/solid";
+@import "@fortawesome/fontawesome-free/scss/brands";
+
+// =====================================================
+// 4. MIXIN: оформление карточки по цвету
+// =====================================================
+@mixin card-theme($bg) {
+  $text: $color-text;
+  @if color.lightness($bg) < 50% {
+    $text: $color-white;
+  }
+
+  background-color: $bg;
+  border-color: color.adjust($bg, $lightness: -15%);
+  color: $text;
+
+  .card-title,
+  .card-text {
+    color: $text;
+  }
+
+  .card__type {
+    background-color: color.adjust($bg, $lightness: -35%);
+    color: $color-white;
+  }
+}
+
+// =====================================================
+// 5. ОБЩИЕ СТИЛИ
+// =====================================================
+.page-title {
+  color: $color-text;
+}
+
+.app-navbar {
+  background-color: $color-header;
+}
+
+.app-logo {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: $color-accent;
+  color: $color-white;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.btn-accent {
+  --bs-btn-color: #{$color-white};
+  --bs-btn-bg: #{$color-accent};
+  --bs-btn-border-color: #{$color-accent};
+  --bs-btn-hover-color: #{$color-white};
+  --bs-btn-hover-bg: #{color.adjust($color-accent, $lightness: -5%)};
+  --bs-btn-hover-border-color: #{color.adjust($color-accent, $lightness: -5%)};
+  --bs-btn-active-color: #{$color-white};
+  --bs-btn-active-bg: #{color.adjust($color-accent, $lightness: -8%)};
+  --bs-btn-active-border-color: #{color.adjust($color-accent, $lightness: -8%)};
+}
+
+// =====================================================
+// 6. КАРТОЧКИ
+// =====================================================
+.card__image {
+  img {
+    display: block;
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    background-color: $color-white;
+  }
+}
+
+.card__type {
+  font-size: 13px;
+}
+
+// Цикл: каждая следующая карточка темнее предыдущей,
+// 5n + i повторяет цвета по кругу для любого числа карточек
+.cards__item {
+  @for $i from 1 through $cards-count {
+    &:nth-child(#{$cards-count}n + #{$i}) {
+      $shade: ($i - 1) * $color-step;
+
+      .card {
+        @include card-theme(color.adjust($color-card, $lightness: -$shade));
+      }
+    }
+  }
+}
+
+// =====================================================
+// 7. МОДАЛЬНОЕ ОКНО И ПОДСКАЗКИ
+// =====================================================
+.modal-year {
+  background-color: $color-accent;
+  color: $color-white;
+}
+
+.modal-logo {
+  max-height: 220px;
+  object-fit: contain;
+  padding: 8px;
+  background-color: $color-white;
+  border: 1px solid $color-card;
+  border-radius: 8px;
+}
+
+.hint {
+  color: $color-accent;
+  font-weight: 600;
+  border-bottom: 1px dashed $color-accent;
+  cursor: help;
+}
+
+// =====================================================
+// 8. TOAST: бесконечное вращение иконки по часовой стрелке
+// =====================================================
+@keyframes spin-clockwise {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.toast-spinner {
+  display: inline-block;
+  animation: spin-clockwise 1s linear infinite;
+}
+
+// =====================================================
+// 9. ПОДВАЛ
+// =====================================================
+.app-footer {
+  border-top: 1px solid $color-card;
+}
+
+.footer__social {
+  a {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid $color-text;
+    border-radius: 50%;
+    color: $color-text;
+    text-decoration: none;
+    font-size: 14px;
+  }
+}
