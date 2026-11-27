@@ -3027,6 +3027,17 @@ __webpack_require__.r(__webpack_exports__);
 window.$ = window.jQuery = (jquery__WEBPACK_IMPORTED_MODULE_0___default());
 window.bootstrap = bootstrap__WEBPACK_IMPORTED_MODULE_1__;
 jquery__WEBPACK_IMPORTED_MODULE_0___default()(function () {
+  // Валидация форм средствами HTML5 и Bootstrap:
+  // при ошибке отправка блокируется и поля подсвечиваются
+  jquery__WEBPACK_IMPORTED_MODULE_0___default()('form.needs-validation').on('submit', function (e) {
+    if (!this.checkValidity()) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    jquery__WEBPACK_IMPORTED_MODULE_0___default()(this).addClass('was-validated');
+  });
+
+  // Модальное окно со списком объектов (есть только на главной)
   var modalEl = document.getElementById('detailsModal');
   if (!modalEl) return;
   var modal = new bootstrap__WEBPACK_IMPORTED_MODULE_1__.Modal(modalEl);
@@ -3049,8 +3060,6 @@ jquery__WEBPACK_IMPORTED_MODULE_0___default()(function () {
       }
     });
   }
-
-  // Клик по «Подробнее»: окно вместо перехода на страницу
   $links.on('click', function (e) {
     e.preventDefault();
     load($links.index(this));
@@ -3062,8 +3071,6 @@ jquery__WEBPACK_IMPORTED_MODULE_0___default()(function () {
   jquery__WEBPACK_IMPORTED_MODULE_0___default()('#modalNext').on('click', function () {
     return load(current + 1);
   });
-
-  // Стрелки на клавиатуре, пока окно открыто
   jquery__WEBPACK_IMPORTED_MODULE_0___default()(document).on('keydown', function (e) {
     if (!jquery__WEBPACK_IMPORTED_MODULE_0___default()(modalEl).hasClass('show')) return;
     if (e.key === 'ArrowRight') load(current + 1);

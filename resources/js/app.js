@@ -5,6 +5,17 @@ window.$ = window.jQuery = $;
 window.bootstrap = bootstrap;
 
 $(function () {
+    // Валидация форм средствами HTML5 и Bootstrap:
+    // при ошибке отправка блокируется и поля подсвечиваются
+    $('form.needs-validation').on('submit', function (e) {
+        if (!this.checkValidity()) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        $(this).addClass('was-validated');
+    });
+
+    // Модальное окно со списком объектов (есть только на главной)
     const modalEl = document.getElementById('detailsModal');
     if (!modalEl) return;
 
@@ -31,7 +42,6 @@ $(function () {
             });
     }
 
-    // Клик по «Подробнее»: окно вместо перехода на страницу
     $links.on('click', function (e) {
         e.preventDefault();
         load($links.index(this));
@@ -41,7 +51,6 @@ $(function () {
     $('#modalPrev').on('click', () => load(current - 1));
     $('#modalNext').on('click', () => load(current + 1));
 
-    // Стрелки на клавиатуре, пока окно открыто
     $(document).on('keydown', function (e) {
         if (!$(modalEl).hasClass('show')) return;
         if (e.key === 'ArrowRight') load(current + 1);

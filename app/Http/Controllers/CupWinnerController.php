@@ -5,11 +5,19 @@ namespace App\Http\Controllers;
 use App\Models\CupWinner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CupWinnerController extends Controller
 {
-    // Список всех объектов из базы
+    // Максимальные размеры логотипа под вёрстку карточки (с запасом для чёткости)
+    private const LOGO_MAX_WIDTH = 400;
+    private const LOGO_MAX_HEIGHT = 300;
+
+    // Список всех объектов
     public function index(): View
     {
         $winners = CupWinner::orderBy('year')->get();
@@ -17,9 +25,26 @@ class CupWinnerController extends Controller
         return view('cup-winners.index', compact('winners'));
     }
 
-    // Подробная информация об объекте.
-    // Для запроса из модального окна (AJAX) отдаём только фрагмент,
-    // при переходе по ссылке напрямую открывается полная страница.
+    // Страница с пустой формой
+    public function create(): View
+    {
+        return view('cup-winners.create', ['winner' => new CupWinner()]);
+    }
+
+    // Сохранение нового объекта
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $this->validated($request);
+        $data['logo'] = $this->storeLogo($request->file('logo'));
+
+        $winner = CupWinner::create($data);
+
+        return redirect()
+            ->route('cup-winners.index')
+            ->with('status', 'Объект «' . $winner->winner . '» добавлен.');
+    }
+
+    // Подробная информация: фрагмент для окна (AJAX) или полная страница
     public function show(Request $request, CupWinner $cupWinner): View
     {
         $view = $request->ajax() ? 'cup-winners._details' : 'cup-winners.show';
@@ -27,7 +52,38 @@ class CupWinnerController extends Controller
         return view($view, ['winner' => $cupWinner]);
     }
 
-    // Удаление: благодаря SoftDeletes запись помечается удалённой (deleted_at)
+    // Страница редактирования (та же форма, но с данными объекта)
+    public function edit(CupWinner $cupWinner): View
+    {
+        return view('cup-winners.edit', ['winner' => $cupWinner]);
+    }
+
+    // Сохранение изменений
+    public function update(Request $request, CupWinner $cupWinner): RedirectResponse
+    {
+        $data = $this->validated($request, $cupWinner);
+
+        if ($request->hasFile('logo')) {
+            $newLogo = $this->storeLogo($request->file('logo'));
+
+            // Старый файл логотипа больше не нужен
+            if ($cupWinner->logo) {
+                Storage::disk('public')->delete($cupWinner->logo);
+            }
+
+            $data['logo'] = $newLogo;
+        } else {
+            unset($data['logo']); // файл не выбран: оставляем прежний логотип
+        }
+
+        $cupWinner->update($data);
+
+        return redirect()
+            ->route('cup-winners.index')
+            ->with('status', 'Объект «' . $cupWinner->winner . '» обновлён.');
+    }
+
+    // Удаление (Soft Delete)
     public function destroy(CupWinner $cupWinner): RedirectResponse
     {
         $cupWinner->delete();
@@ -35,5 +91,92 @@ class CupWinnerController extends Controller
         return redirect()
             ->route('cup-winners.index')
             ->with('status', 'Объект «' . $cupWinner->winner . '» удалён.');
+    }
+
+    // Валидация данных формы (Validation Rules)
+    private function validated(Request $request, ?CupWinner $winner = null): array
+    {
+        return $request->validate([
+            'year' => [
+                'required',
+                'integer',
+                'between:1997,2100',
+                // один победитель на год, удалённые (soft delete) не считаются
+                Rule::unique('cup_winners', 'year')->ignore($winner?->id)->whereNull('deleted_at'),
+            ],
+            'final_date' => ['required', 'date'],
+            'venue' => ['required', 'string', 'max:100'],
+            'country' => ['required', 'string', 'max:100'],
+            'winner' => ['required', 'string', 'max:100'],
+            'winner_country' => ['required', 'string', 'max:100'],
+            'description' => ['nullable', 'string', 'max:3000'],
+            // при создании логотип обязателен, при редактировании нет
+            'logo' => [$winner ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ], $this->messages(), $this->attributes());
+    }
+
+    // Уменьшает картинку под параметры вёрстки и сохраняет в storage/app/public/logos
+    private function storeLogo(UploadedFile $file): string
+    {
+        $path = $file->getRealPath();
+        [$width, $height, $type] = getimagesize($path);
+
+        $source = match ($type) {
+            IMAGETYPE_JPEG => imagecreatefromjpeg($path),
+            IMAGETYPE_PNG => imagecreatefrompng($path),
+            IMAGETYPE_WEBP => imagecreatefromwebp($path),
+        };
+
+        // Масштаб: вписываем в 400x300, маленькие картинки не растягиваем
+        $ratio = min(self::LOGO_MAX_WIDTH / $width, self::LOGO_MAX_HEIGHT / $height, 1);
+        $newWidth = max(1, (int) round($width * $ratio));
+        $newHeight = max(1, (int) round($height * $ratio));
+
+        $target = imagecreatetruecolor($newWidth, $newHeight);
+        imagealphablending($target, false);
+        imagesavealpha($target, true);
+        imagefill($target, 0, 0, imagecolorallocatealpha($target, 255, 255, 255, 127));
+        imagecopyresampled($target, $source, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
+
+        ob_start();
+        imagepng($target);
+        $data = ob_get_clean();
+
+        $name = 'logos/' . Str::uuid() . '.png';
+        Storage::disk('public')->put($name, $data);
+
+        return $name;
+    }
+
+    private function messages(): array
+    {
+        return [
+            'required' => 'Поле «:attribute» обязательно для заполнения.',
+            'integer' => 'Поле «:attribute» должно быть целым числом.',
+            'between' => 'Поле «:attribute» должно быть от :min до :max.',
+            'date' => 'Поле «:attribute» должно быть корректной датой.',
+            'max' => [
+                'string' => 'Поле «:attribute» не должно быть длиннее :max символов.',
+                'file' => 'Файл в поле «:attribute» не должен быть больше 2 МБ.',
+            ],
+            'image' => 'Файл в поле «:attribute» должен быть изображением.',
+            'mimes' => 'Допустимые форматы изображения: :values.',
+            'unique' => 'Победитель за этот год уже есть в списке.',
+            'uploaded' => 'Не удалось загрузить файл. Размер не должен превышать 2 МБ.',
+        ];
+    }
+
+    private function attributes(): array
+    {
+        return [
+            'year' => 'Год',
+            'final_date' => 'Дата начала финала',
+            'venue' => 'Место проведения',
+            'country' => 'Страна проведения',
+            'winner' => 'Победитель',
+            'winner_country' => 'Страна победителя',
+            'description' => 'Описание',
+            'logo' => 'Логотип',
+        ];
     }
 }
