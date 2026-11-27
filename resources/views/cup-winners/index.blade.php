@@ -4,7 +4,7 @@
 <main class="container py-4">
     <h1 class="page-title h2 mb-4">Победители Континентального кубка</h1>
 
-    <div class="row g-4 row-cols-1 row-cols-sm-2 row-cols-md-2 row-cols-lg-3 row-cols-xl-3 row-cols-xxl-4 row-cols-xxxl-5">
+    <div class="row g-4 row-cols-1 row-cols-sm-2 row-cols-lg-3">
         @forelse ($winners as $winner)
             <div class="col cards__item">
                 <div class="card h-100">
@@ -25,7 +25,7 @@
                             <a class="btn btn-accent card__more"
                                href="{{ route('cup-winners.show', $winner) }}">Подробнее</a>
 
-                            {{-- Кнопка появится сама, когда добавим маршрут edit (этап 5) --}}
+                            {{-- Кнопка появится сама, когда есть маршрут edit --}}
                             @if (Route::has('cup-winners.edit'))
                                 <a class="btn btn-light btn-sm"
                                    href="{{ route('cup-winners.edit', $winner) }}">Редактировать</a>
