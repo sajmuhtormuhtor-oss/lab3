@@ -3026,18 +3026,87 @@ __webpack_require__.r(__webpack_exports__);
 
 window.$ = window.jQuery = (jquery__WEBPACK_IMPORTED_MODULE_0___default());
 window.bootstrap = bootstrap__WEBPACK_IMPORTED_MODULE_1__;
+
+// ---------- Проверка форм на лету (HTML5 Constraint Validation + Bootstrap) ----------
+
+// Текст ошибки в зависимости от того, какое правило нарушено
+function messageFor(field) {
+  var v = field.validity;
+  var label = jquery__WEBPACK_IMPORTED_MODULE_0___default()("label[for=\"".concat(field.id, "\"]")).text().trim();
+  if (v.customError) return field.validationMessage;
+  if (v.valueMissing) return field.type === 'file' ? 'Выберите файл изображения.' : 'Заполните это поле.';
+  if (v.badInput) return 'Введите корректное значение.';
+  if (v.rangeUnderflow) return "\u0417\u043D\u0430\u0447\u0435\u043D\u0438\u0435 \u043F\u043E\u043B\u044F \xAB".concat(label, "\xBB \u043D\u0435 \u043C\u043E\u0436\u0435\u0442 \u0431\u044B\u0442\u044C \u043C\u0435\u043D\u044C\u0448\u0435 ").concat(field.min, ".");
+  if (v.rangeOverflow) {
+    return field.type === 'date' ? 'Дата не может быть позже сегодняшней.' : "\u0417\u043D\u0430\u0447\u0435\u043D\u0438\u0435 \u043F\u043E\u043B\u044F \xAB".concat(label, "\xBB \u043D\u0435 \u043C\u043E\u0436\u0435\u0442 \u0431\u044B\u0442\u044C \u0431\u043E\u043B\u044C\u0448\u0435 ").concat(field.max, ".");
+  }
+  if (v.tooLong) return "\u041D\u0435 \u0431\u043E\u043B\u044C\u0448\u0435 ".concat(field.maxLength, " \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432.");
+  return 'Проверьте значение.';
+}
+
+// Файл: формат и размер проверяем сразу после выбора
+function checkFile(field) {
+  field.setCustomValidity('');
+  var file = field.files[0];
+  if (!file) return;
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+    field.setCustomValidity('Допустимые форматы: PNG, JPG, WEBP.');
+  } else if (file.size > 2 * 1024 * 1024) {
+    field.setCustomValidity('Файл не должен быть больше 2 МБ.');
+  }
+}
+
+// Проверяет одно поле и показывает результат (true, если поле верное)
+function validateField(field) {
+  var $field = jquery__WEBPACK_IMPORTED_MODULE_0___default()(field);
+  if (field.type === 'file') checkFile(field);
+  var empty = field.type === 'file' ? field.files.length === 0 : field.value === '';
+
+  // Необязательное пустое поле (описание) не подсвечиваем
+  if (empty && !field.required) {
+    $field.removeClass('is-valid is-invalid');
+    return true;
+  }
+  if (field.checkValidity()) {
+    $field.removeClass('is-invalid').addClass('is-valid');
+    return true;
+  }
+  $field.removeClass('is-valid').addClass('is-invalid');
+  $field.nextAll('.invalid-feedback').first().text(messageFor(field));
+  return false;
+}
 jquery__WEBPACK_IMPORTED_MODULE_0___default()(function () {
-  // Валидация форм средствами HTML5 и Bootstrap:
-  // при ошибке отправка блокируется и поля подсвечиваются
-  jquery__WEBPACK_IMPORTED_MODULE_0___default()('form.needs-validation').on('submit', function (e) {
-    if (!this.checkValidity()) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-    jquery__WEBPACK_IMPORTED_MODULE_0___default()(this).addClass('was-validated');
+  jquery__WEBPACK_IMPORTED_MODULE_0___default()('form.needs-validation').each(function () {
+    var $form = jquery__WEBPACK_IMPORTED_MODULE_0___default()(this);
+    var $fields = $form.find('input, textarea').not('[type="hidden"]');
+
+    // Поле проверяется, когда пользователь из него ушёл (или выбрал файл / дату)
+    $fields.on('focusout change', function () {
+      jquery__WEBPACK_IMPORTED_MODULE_0___default()(this).data('touched', true);
+      validateField(this);
+    });
+
+    // Дальше проверяем при каждом изменении, чтобы ошибка пропадала сразу
+    $fields.on('input', function () {
+      if (jquery__WEBPACK_IMPORTED_MODULE_0___default()(this).data('touched')) validateField(this);
+    });
+
+    // При отправке проверяем всё и ставим курсор на первое неверное поле
+    $form.on('submit', function (e) {
+      var firstInvalid = null;
+      $fields.each(function () {
+        jquery__WEBPACK_IMPORTED_MODULE_0___default()(this).data('touched', true);
+        if (!validateField(this) && !firstInvalid) firstInvalid = this;
+      });
+      if (firstInvalid) {
+        e.preventDefault();
+        e.stopPropagation();
+        firstInvalid.focus();
+      }
+    });
   });
 
-  // Модальное окно со списком объектов (есть только на главной)
+  // ---------- Модальное окно со списком объектов (есть только на главной) ----------
   var modalEl = document.getElementById('detailsModal');
   if (!modalEl) return;
   var modal = new bootstrap__WEBPACK_IMPORTED_MODULE_1__.Modal(modalEl);
