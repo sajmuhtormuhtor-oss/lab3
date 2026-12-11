@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\FriendAdded;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,11 @@ class FriendController extends Controller
         // syncWithoutDetaching: добавит связь, если её ещё нет (дубля не будет)
         $me->friends()->syncWithoutDetaching([$user->id]);
 
-        return back()->with('status', $user->name . ' теперь в списке ваших друзей.');
+        // Сообщаем о событии «добавил друга». Слушатель MakeFriendshipMutual
+        // сразу создаст обратную связь — дружба станет обоюдной.
+        FriendAdded::dispatch($me, $user);
+
+        return back()->with('status', 'Вы и ' . $user->name . ' теперь друзья.');
     }
 
     // Удалить пользователя из друзей
