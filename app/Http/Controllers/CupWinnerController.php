@@ -22,7 +22,8 @@ class CupWinnerController extends Controller
     public function index(): View
     {
         // with('user') сразу подгружает авторов, чтобы не делать запрос на каждую карточку
-        $winners = CupWinner::with('user')->orderBy('year')->get();
+        // withCount('comments') добавляет поле comments_count — число комментариев
+        $winners = CupWinner::with('user')->withCount('comments')->orderBy('year')->get();
 
         return view('cup-winners.index', compact('winners'));
     }
@@ -55,6 +56,9 @@ class CupWinnerController extends Controller
     public function show(Request $request, CupWinner $cupWinner): View
     {
         $view = $request->ajax() ? 'cup-winners._details' : 'cup-winners.show';
+
+        // Сразу загружаем комментарии вместе с их авторами
+        $cupWinner->load('comments.user');
 
         return view($view, ['winner' => $cupWinner]);
     }

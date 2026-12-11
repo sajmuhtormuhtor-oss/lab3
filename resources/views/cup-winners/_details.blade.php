@@ -27,5 +27,13 @@
         </dl>
 
         <p class="mb-0">{{ $winner->description }}</p>
+
+        {{-- В модальном окне комментарии не выводим, только ссылку на страницу с ними --}}
+        @if (request()->ajax())
+            <a class="d-inline-block mt-3" href="{{ route('cup-winners.show', $winner) }}#comments">
+                <i class="fa-solid fa-comments me-1"></i>
+                Комментарии ({{ $winner->comments->count() }}) — открыть страницу
+            </a>
+        @endif
     </div>
 </div>

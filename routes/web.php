@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CupWinnerController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/cup-winners/{cupWinner}/force', [CupWinnerController::class, 'forceDestroy'])
         ->withTrashed()
         ->name('cup-winners.force-destroy');
+
+    // Комментарии: добавить комментарий к объекту
+    Route::post('/cup-winners/{cupWinner}/comments', [CommentController::class, 'store'])
+        ->name('comments.store');
 
     // Пользователи и их объекты
     Route::get('/users', [UserController::class, 'index'])->name('users.index');

@@ -16,10 +16,10 @@ class UserController extends Controller
         return view('users.index', compact('users'));
     }
 
-    // Объекты одного пользователя: /users/2
+    // Объекты одного пользователя: /users/anna
     public function show(User $user): View
     {
-        $query = $user->cupWinners()->with('user')->orderBy('year');
+        $query = $user->cupWinners()->with('user')->withCount('comments')->orderBy('year');
 
         // Сам пользователь и администратор видят ещё и удалённые объекты
         $showTrashed = Gate::allows('view-trashed-cup-winners', $user);

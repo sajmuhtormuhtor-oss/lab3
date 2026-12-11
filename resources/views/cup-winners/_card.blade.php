@@ -18,13 +18,18 @@
                 Страна победителя: {{ $winner->winner_country }}.
             </p>
 
-            {{-- Кто добавил объект: ссылка на список объектов этого пользователя --}}
-            @if ($winner->user)
-                <p class="card-text small">
-                    Добавил:
-                    <a class="card__author" href="{{ route('users.show', $winner->user) }}">{{ $winner->user->name }}</a>
-                </p>
-            @endif
+            {{-- Кто добавил объект и сколько у него комментариев --}}
+            <p class="card-text small d-flex justify-content-between">
+                @if ($winner->user)
+                    <span>
+                        Добавил:
+                        <a class="card__author" href="{{ route('users.show', $winner->user) }}">{{ $winner->user->name }}</a>
+                    </span>
+                @endif
+                <span title="Комментарии">
+                    <i class="fa-solid fa-comment"></i> {{ $winner->comments_count ?? 0 }}
+                </span>
+            </p>
 
             <div class="mt-auto d-grid gap-2">
                 @if ($winner->trashed())
