@@ -6,10 +6,23 @@
     </h2>
 
     @forelse ($winner->comments as $comment)
-        <div class="card mb-2">
+        {{-- Комментарий от друга: зелёная рамка, светлый фон и значок «друг» --}}
+        @php $fromFriend = $friendIds->contains($comment->user_id); @endphp
+
+        <div class="card mb-2 @if ($fromFriend) border-success border-2 bg-success-subtle @endif">
             <div class="card-body py-2">
                 <div class="d-flex justify-content-between small text-secondary mb-1">
-                    <a href="{{ route('users.show', $comment->user) }}">{{ $comment->user->name }}</a>
+                    <span>
+                        <a href="{{ route('users.show', $comment->user) }}">{{ $comment->user->name }}</a>
+                        @if ($fromFriend)
+                            <span class="badge text-bg-success ms-1">
+                                <i class="fa-solid fa-user-group"></i> друг
+                            </span>
+                        @endif
+                        @if ($comment->user_id === Auth::id())
+                            <span class="text-secondary">(вы)</span>
+                        @endif
+                    </span>
                     <span>{{ $comment->created_at->format('d.m.Y H:i') }}</span>
                 </div>
                 {{-- e() экранирует HTML, nl2br сохраняет переносы строк --}}

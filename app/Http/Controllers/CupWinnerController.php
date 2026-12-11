@@ -60,7 +60,11 @@ class CupWinnerController extends Controller
         // Сразу загружаем комментарии вместе с их авторами
         $cupWinner->load('comments.user');
 
-        return view($view, ['winner' => $cupWinner]);
+        // id друзей текущего пользователя: их комментарии подсветим.
+        // Гостю подсвечивать нечего — пустая коллекция.
+        $friendIds = $request->user()?->friends()->pluck('users.id') ?? collect();
+
+        return view($view, ['winner' => $cupWinner, 'friendIds' => $friendIds]);
     }
 
     // Страница редактирования (та же форма, но с данными объекта)
