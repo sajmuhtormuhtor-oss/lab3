@@ -80,6 +80,16 @@
     </div>
 @endif
 
+{{-- Сообщение об ошибке (например, «нельзя восстановить») --}}
+@if (session('error'))
+    <div class="container pt-3">
+        <div class="alert alert-danger alert-dismissible fade show mb-0" role="alert">
+            {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+        </div>
+    </div>
+@endif
+
 @yield('content')
 
 <footer class="app-footer mt-5 py-4" id="footer">

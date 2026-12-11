@@ -8,6 +8,10 @@
 
     <h1 class="page-title h2 my-3">Объекты пользователя {{ $user->name }}</h1>
 
+    @if ($showTrashed)
+        <p class="text-secondary">В списке показаны и удалённые объекты (отмечены красной меткой).</p>
+    @endif
+
     <div class="row g-4 row-cols-1 row-cols-sm-2 row-cols-lg-3">
         @forelse ($winners as $winner)
             @include('cup-winners._card')

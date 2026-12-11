@@ -102,9 +102,38 @@ class CupWinnerController extends Controller
 
         $cupWinner->delete();
 
-        return redirect()
-            ->route('cup-winners.index')
-            ->with('status', 'Объект «' . $cupWinner->winner . '» удалён.');
+        // back(): вернуться туда, откуда нажали (общий список или страница пользователя)
+        return back()->with('status', 'Объект «' . $cupWinner->winner . '» удалён.');
+    }
+
+    // Восстановление мягко удалённого объекта (только администратор)
+    public function restore(CupWinner $cupWinner): RedirectResponse
+    {
+        Gate::authorize('restore-cup-winner', $cupWinner);
+
+        // Пока объект был удалён, этот год мог занять другой победитель
+        if (CupWinner::where('year', $cupWinner->year)->exists()) {
+            return back()->with('error', 'Нельзя восстановить: победитель за ' . $cupWinner->year . ' год уже есть.');
+        }
+
+        $cupWinner->restore();
+
+        return back()->with('status', 'Объект «' . $cupWinner->winner . '» восстановлен.');
+    }
+
+    // Удаление без возврата (только администратор)
+    public function forceDestroy(CupWinner $cupWinner): RedirectResponse
+    {
+        Gate::authorize('force-delete-cup-winner', $cupWinner);
+
+        $cupWinner->forceDelete();
+
+        // Запись удалена из базы, файл логотипа больше не нужен
+        if ($cupWinner->logo) {
+            Storage::disk('public')->delete($cupWinner->logo);
+        }
+
+        return back()->with('status', 'Объект «' . $cupWinner->winner . '» удалён навсегда.');
     }
 
     // Валидация данных формы (Validation Rules)

@@ -15,6 +15,15 @@ Route::middleware('auth')->group(function () {
     // Добавление, редактирование и удаление объектов
     Route::resource('cup-winners', CupWinnerController::class)->except(['index', 'show']);
 
+    // Только для администратора (проверка через Gate в контроллере).
+    // withTrashed(): разрешает найти по id и мягко удалённый объект.
+    Route::patch('/cup-winners/{cupWinner}/restore', [CupWinnerController::class, 'restore'])
+        ->withTrashed()
+        ->name('cup-winners.restore');
+    Route::delete('/cup-winners/{cupWinner}/force', [CupWinnerController::class, 'forceDestroy'])
+        ->withTrashed()
+        ->name('cup-winners.force-destroy');
+
     // Пользователи и их объекты
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');

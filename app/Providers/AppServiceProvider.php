@@ -42,5 +42,10 @@ class AppServiceProvider extends ServiceProvider
         // Восстановить и удалить навсегда: только администратор
         Gate::define('restore-cup-winner', fn (User $user) => $user->is_admin);
         Gate::define('force-delete-cup-winner', fn (User $user) => $user->is_admin);
+
+        // Видеть удалённые объекты пользователя: сам этот пользователь или администратор
+        Gate::define('view-trashed-cup-winners', function (User $user, User $owner) {
+            return $user->is_admin || $user->id === $owner->id;
+        });
     }
 }

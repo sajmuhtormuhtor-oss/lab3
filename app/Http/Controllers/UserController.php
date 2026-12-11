@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -18,8 +19,16 @@ class UserController extends Controller
     // Объекты одного пользователя: /users/2
     public function show(User $user): View
     {
-        $winners = $user->cupWinners()->with('user')->orderBy('year')->get();
+        $query = $user->cupWinners()->with('user')->orderBy('year');
 
-        return view('users.show', compact('user', 'winners'));
+        // Сам пользователь и администратор видят ещё и удалённые объекты
+        $showTrashed = Gate::allows('view-trashed-cup-winners', $user);
+        if ($showTrashed) {
+            $query->withTrashed();
+        }
+
+        $winners = $query->get();
+
+        return view('users.show', compact('user', 'winners', 'showTrashed'));
     }
 }
