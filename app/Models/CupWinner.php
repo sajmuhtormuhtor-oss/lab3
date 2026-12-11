@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -21,6 +22,12 @@ class CupWinner extends Model
         'final_date',
         'description',
     ];
+
+    // Связь «многие к одному»: объект принадлежит пользователю, который его добавил
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     // Дата финала: при записи принимаем "11.01.2019" или "2019-01-11"
     // и сохраняем в формате БД, при чтении отдаём объект Carbon.
