@@ -30,10 +30,31 @@
                 <li class="nav-item"><a class="nav-link" href="#footer">Контакты</a></li>
             </ul>
 
-            {{-- Кнопка появится сама, когда мы добавим маршрут create (этап 5) --}}
-            @if (Route::has('cup-winners.create'))
-                <a class="btn btn-accent mt-2 mt-md-0" href="{{ route('cup-winners.create') }}">Добавить</a>
-            @endif
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-md-0">
+                @auth
+                    <a class="btn btn-accent" href="{{ route('cup-winners.create') }}">Добавить</a>
+
+                    {{-- Меню пользователя: имя и кнопка выхода --}}
+                    <div class="dropdown">
+                        <button class="btn btn-outline-light dropdown-toggle" type="button"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                            {{ Auth::user()->name }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                {{-- Выход только через POST-запрос с CSRF-токеном --}}
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item">Выйти</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                @else
+                    <a class="btn btn-outline-light" href="{{ route('login') }}">Вход</a>
+                    <a class="btn btn-accent" href="{{ route('register') }}">Регистрация</a>
+                @endauth
+            </div>
         </div>
     </div>
 </nav>
