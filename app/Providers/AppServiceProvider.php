@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Comment;
 use App\Models\CupWinner;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
         // Gate получает текущего пользователя и (если нужно) объект,
         // и возвращает true (можно) или false (нельзя).
 
+        // Текст отказа по умолчанию (виден в ответе API с кодом 403)
+        Gate::defaultDenialResponse(Response::deny('У вас нет прав на это действие.'));
+
         // Создавать объекты может любой вошедший пользователь
         Gate::define('create-cup-winner', fn (User $user) => true);
 
@@ -42,6 +47,11 @@ class AppServiceProvider extends ServiceProvider
         // Восстановить и удалить навсегда: только администратор
         Gate::define('restore-cup-winner', fn (User $user) => $user->is_admin);
         Gate::define('force-delete-cup-winner', fn (User $user) => $user->is_admin);
+
+        // Изменить комментарий: его автор или администратор
+        Gate::define('update-comment', function (User $user, Comment $comment) {
+            return $user->is_admin || $comment->user_id === $user->id;
+        });
 
         // Видеть удалённые объекты пользователя: сам этот пользователь или администратор
         Gate::define('view-trashed-cup-winners', function (User $user, User $owner) {
