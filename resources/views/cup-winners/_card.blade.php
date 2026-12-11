@@ -26,18 +26,20 @@
                 <a class="btn btn-accent card__more"
                    href="{{ route('cup-winners.show', $winner) }}">Подробнее</a>
 
-                {{-- Кнопки изменения видны только вошедшим пользователям --}}
-                @auth
+                {{-- Кнопки видны только тем, кому Gate разрешает действие --}}
+                @can('update-cup-winner', $winner)
                     <a class="btn btn-light btn-sm"
                        href="{{ route('cup-winners.edit', $winner) }}">Редактировать</a>
+                @endcan
 
+                @can('delete-cup-winner', $winner)
                     <form method="POST" action="{{ route('cup-winners.destroy', $winner) }}"
                           class="d-grid" onsubmit="return confirm('Удалить этот объект?')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
                     </form>
-                @endauth
+                @endcan
             </div>
         </div>
     </div>

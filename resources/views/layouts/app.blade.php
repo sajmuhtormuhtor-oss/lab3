@@ -39,13 +39,18 @@
 
             <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-md-0">
                 @auth
-                    <a class="btn btn-accent" href="{{ route('cup-winners.create') }}">Добавить</a>
+                    @can('create-cup-winner')
+                        <a class="btn btn-accent" href="{{ route('cup-winners.create') }}">Добавить</a>
+                    @endcan
 
                     {{-- Меню пользователя: имя и кнопка выхода --}}
                     <div class="dropdown">
                         <button class="btn btn-outline-light dropdown-toggle" type="button"
                                 data-bs-toggle="dropdown" aria-expanded="false">
                             {{ Auth::user()->name }}
+                            @if (Auth::user()->is_admin)
+                                <span class="badge text-bg-warning ms-1">админ</span>
+                            @endif
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li>

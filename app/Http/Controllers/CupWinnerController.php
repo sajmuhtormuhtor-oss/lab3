@@ -6,6 +6,7 @@ use App\Models\CupWinner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -29,12 +30,16 @@ class CupWinnerController extends Controller
     // Страница с пустой формой
     public function create(): View
     {
+        Gate::authorize('create-cup-winner');
+
         return view('cup-winners.create', ['winner' => new CupWinner()]);
     }
 
     // Сохранение нового объекта
     public function store(Request $request): RedirectResponse
     {
+        Gate::authorize('create-cup-winner');
+
         $data = $this->validated($request);
         $data['logo'] = $this->storeLogo($request->file('logo'));
 
@@ -57,12 +62,17 @@ class CupWinnerController extends Controller
     // Страница редактирования (та же форма, но с данными объекта)
     public function edit(CupWinner $cupWinner): View
     {
+        // Чужой объект: Gate::authorize сразу вернёт ошибку 403
+        Gate::authorize('update-cup-winner', $cupWinner);
+
         return view('cup-winners.edit', ['winner' => $cupWinner]);
     }
 
     // Сохранение изменений
     public function update(Request $request, CupWinner $cupWinner): RedirectResponse
     {
+        Gate::authorize('update-cup-winner', $cupWinner);
+
         $data = $this->validated($request, $cupWinner);
 
         if ($request->hasFile('logo')) {
@@ -88,6 +98,8 @@ class CupWinnerController extends Controller
     // Удаление (Soft Delete)
     public function destroy(CupWinner $cupWinner): RedirectResponse
     {
+        Gate::authorize('delete-cup-winner', $cupWinner);
+
         $cupWinner->delete();
 
         return redirect()
