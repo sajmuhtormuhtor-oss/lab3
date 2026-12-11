@@ -54,4 +54,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(CupWinner::class);
     }
+
+    // Связь «один ко многим»: комментарии, которые написал пользователь
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
 }
