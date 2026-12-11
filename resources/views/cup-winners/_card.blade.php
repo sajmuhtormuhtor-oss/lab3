@@ -1,4 +1,4 @@
-{{-- Карточка одного объекта. Используется в общем списке и на странице пользователя. --}}
+{{-- Карточка одного объекта. Используется в общем списке, на странице пользователя и в ленте. --}}
 <div class="col cards__item">
     <div class="card h-100">
         <div class="card__image position-relative">
@@ -30,6 +30,14 @@
                     <i class="fa-solid fa-comment"></i> {{ $winner->comments_count ?? 0 }}
                 </span>
             </p>
+
+            {{-- Дата добавления (выводится в ленте) --}}
+            @isset($showDate)
+                <p class="card-text small">
+                    <i class="fa-solid fa-clock me-1"></i>
+                    Добавлено {{ $winner->created_at->format('d.m.Y H:i') }}
+                </p>
+            @endisset
 
             <div class="mt-auto d-grid gap-2">
                 @if ($winner->trashed())

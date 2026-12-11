@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CupWinnerController;
+use App\Http\Controllers\FeedController;
 use App\Http\Controllers\FriendController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +35,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     // {user:username} — искать пользователя не по id, а по колонке username: /users/anna
     Route::get('/users/{user:username}', [UserController::class, 'show'])->name('users.show');
+
+    // Лента: новые объекты друзей
+    Route::get('/feed', [FeedController::class, 'index'])->name('feed');
 
     // Дружба: добавить в друзья и удалить из друзей
     Route::post('/users/{user:username}/friend', [FriendController::class, 'store'])->name('friends.store');

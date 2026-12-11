@@ -30,6 +30,10 @@
                 </li>
                 @auth
                     <li class="nav-item">
+                        <a class="nav-link @if (request()->routeIs('feed')) active @endif"
+                           href="{{ route('feed') }}">Лента</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link @if (request()->routeIs('users.*')) active @endif"
                            href="{{ route('users.index') }}">Пользователи</a>
                     </li>
