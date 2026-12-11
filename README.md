@@ -1,66 +1,100 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Победители Континентального кубка IIHF
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Учебный проект на Laravel 12 (лабораторные работы 3–6).
+Автор: Сайфидинов Мустафо.
 
-## About Laravel
+## Что реализовано
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **ЛР3** — CRUD победителей кубка: валидация, загрузка и уменьшение логотипа, Soft Delete.
+- **ЛР4** — авторизация (Laravel Breeze), права через Gates (`@can`, контроллер, события модели),
+  администратор (`is_admin`), восстановление и полное удаление, страница «Удалённые» (кто и что удалил),
+  ссылки на пользователей по логину: `/users/{username}`.
+- **ЛР5** — комментарии к объектам, дружба (многие ко многим) с событием обоюдной дружбы
+  (`FriendAdded` → `MakeFriendshipMutual`), лента объектов друзей, подсветка комментариев друзей.
+- **ЛР6** — REST API с OAuth2-аутентификацией (Laravel Passport), токены в профиле пользователя,
+  признак `is_friend` в ответах API.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Требования
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.4 с расширениями `sqlite3`, `pdo_sqlite`, `gd`, **`sodium`** (включить в `php.ini`: `extension=sodium`)
+- Composer
+- Node.js (только если нужно пересобрать стили и скрипты; собранные файлы уже лежат в `public`)
 
-## Learning Laravel
+## Запуск
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+```bash
+composer install
+cp .env.example .env            # в Windows: copy .env.example .env
+php artisan key:generate
+```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+В `.env` поставьте `APP_LOCALE=ru` (сообщения на русском) и `DB_CONNECTION=sqlite`.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+# пустая база SQLite (в Windows: New-Item database/database.sqlite)
+touch database/database.sqlite
 
-## Laravel Sponsors
+php artisan migrate
+php artisan db:seed             # 5 победителей кубка с логотипами
+php artisan storage:link
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+# Passport: ключи шифрования и клиент для персональных токенов
+php artisan passport:keys
+php artisan passport:client --personal --name="Cup Winners"
 
-### Premium Partners
+php artisan serve
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+Сайт: http://127.0.0.1:8000
 
-## Contributing
+> Не запускайте `php artisan passport:install`: миграции Passport уже есть в проекте,
+> и команда добавит их копии.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Пользователи и администратор
 
-## Code of Conduct
+Зарегистрируйтесь на сайте (`/register`). Сделать пользователя администратором:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan tinker
+>>> $u = App\Models\User::where('email', 'ваш@email')->first();
+>>> $u->is_admin = true;
+>>> $u->save();
+```
 
-## Security Vulnerabilities
+## REST API (ЛР6)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. Войдите на сайт → меню с именем → **«Профиль и API-токены»** → «Создать токен».
+2. В Postman в каждом запросе:
+   - Authorization: **Bearer Token** → вставить токен;
+   - Header `Accept: application/json`.
 
-## License
+| Метод | Адрес | Что делает |
+|---|---|---|
+| GET | `/api/user` | владелец токена |
+| GET | `/api/cup-winners` | список победителей |
+| GET | `/api/cup-winners/{id}` | один победитель с комментариями |
+| POST | `/api/cup-winners` | добавить победителя |
+| PUT | `/api/cup-winners/{id}` | изменить (автор или администратор) |
+| GET | `/api/comments` | все комментарии (`?cup_winner_id=1` — к одному объекту) |
+| GET | `/api/comments/{id}` | один комментарий с данными победителя |
+| POST | `/api/cup-winners/{id}/comments` | добавить комментарий |
+| PUT | `/api/comments/{id}` | изменить комментарий (автор или администратор) |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Пример тела для `POST /api/cup-winners`:
+
+```json
+{
+    "year": 2015,
+    "final_date": "2015-01-09",
+    "venue": "Ставангер",
+    "country": "Норвегия",
+    "winner": "Neman Grodno",
+    "winner_country": "Беларусь"
+}
+```
+
+Коды ответов: `200` — успешно, `201` — создано, `401` — нет токена, `403` — нет прав,
+`404` — не найдено, `422` — ошибки в данных.
+
+Поле `is_friend` в каждой записи: `true`, если владелец записи (автор объекта или комментария)
+является другом пользователя, чей токен использован в запросе.
