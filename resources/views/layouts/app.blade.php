@@ -25,8 +25,15 @@
         <div class="collapse navbar-collapse" id="navMenu">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item">
-                    <a class="nav-link active" href="{{ route('cup-winners.index') }}">Победители</a>
+                    <a class="nav-link @if (request()->routeIs('cup-winners.*')) active @endif"
+                       href="{{ route('cup-winners.index') }}">Победители</a>
                 </li>
+                @auth
+                    <li class="nav-item">
+                        <a class="nav-link @if (request()->routeIs('users.*')) active @endif"
+                           href="{{ route('users.index') }}">Пользователи</a>
+                    </li>
+                @endauth
                 <li class="nav-item"><a class="nav-link" href="#footer">Контакты</a></li>
             </ul>
 

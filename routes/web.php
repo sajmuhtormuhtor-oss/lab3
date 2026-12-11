@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CupWinnerController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/cup-winners');
@@ -9,7 +10,19 @@ Route::redirect('/', '/cup-winners');
 // Отдельной панели у нас нет, поэтому перенаправляем на список победителей.
 Route::redirect('/dashboard', '/cup-winners')->name('dashboard');
 
-Route::resource('cup-winners', CupWinnerController::class);
+// Только для вошедших пользователей (middleware auth: гостя отправит на /login)
+Route::middleware('auth')->group(function () {
+    // Добавление, редактирование и удаление объектов
+    Route::resource('cup-winners', CupWinnerController::class)->except(['index', 'show']);
+
+    // Пользователи и их объекты
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
+});
+
+// Просмотр списка и одного объекта доступен всем.
+// Стоит ПОСЛЕ группы: иначе адрес /cup-winners/create принимался бы за show с id «create».
+Route::resource('cup-winners', CupWinnerController::class)->only(['index', 'show']);
 
 // Маршруты входа, регистрации, выхода и сброса пароля (созданы Breeze)
 require __DIR__.'/auth.php';

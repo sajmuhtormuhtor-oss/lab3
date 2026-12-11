@@ -20,7 +20,8 @@ class CupWinnerController extends Controller
     // Список всех объектов
     public function index(): View
     {
-        $winners = CupWinner::orderBy('year')->get();
+        // with('user') сразу подгружает авторов, чтобы не делать запрос на каждую карточку
+        $winners = CupWinner::with('user')->orderBy('year')->get();
 
         return view('cup-winners.index', compact('winners'));
     }
@@ -37,7 +38,8 @@ class CupWinnerController extends Controller
         $data = $this->validated($request);
         $data['logo'] = $this->storeLogo($request->file('logo'));
 
-        $winner = CupWinner::create($data);
+        // Создаём объект через связь: Laravel сам запишет user_id текущего пользователя
+        $winner = $request->user()->cupWinners()->create($data);
 
         return redirect()
             ->route('cup-winners.index')
