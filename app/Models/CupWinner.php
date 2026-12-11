@@ -47,11 +47,21 @@ class CupWinner extends Model
         static::deleting(function (CupWinner $winner) {
             $ability = $winner->isForceDeleting() ? 'force-delete-cup-winner' : 'delete-cup-winner';
             static::check($ability, $winner);
+
+            // При мягком удалении запоминаем, кто удалил.
+            // saveQuietly — сохранить без повторного вызова событий модели.
+            if (! $winner->isForceDeleting()) {
+                $winner->deleted_by = Auth::id();
+                $winner->saveQuietly();
+            }
         });
 
         // Перед восстановлением мягко удалённого объекта
         static::restoring(function (CupWinner $winner) {
             static::check('restore-cup-winner', $winner);
+
+            // Объект снова активен — «кто удалил» больше не нужно
+            $winner->deleted_by = null;
         });
     }
 
@@ -67,6 +77,12 @@ class CupWinner extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    // Кто удалил объект (колонка deleted_by)
+    public function deletedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'deleted_by');
     }
 
     // Связь «один ко многим»: у объекта много комментариев (сначала старые)

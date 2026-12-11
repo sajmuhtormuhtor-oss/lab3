@@ -4,6 +4,8 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CupWinnerController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\FriendController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TrashController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +29,9 @@ Route::middleware('auth')->group(function () {
         ->withTrashed()
         ->name('cup-winners.force-destroy');
 
+    // Удалённые объекты: что удалено, кем и когда (только администратор)
+    Route::get('/trash', [TrashController::class, 'index'])->name('trash.index');
+
     // Комментарии: добавить комментарий к объекту
     Route::post('/cup-winners/{cupWinner}/comments', [CommentController::class, 'store'])
         ->name('comments.store');
@@ -38,6 +43,11 @@ Route::middleware('auth')->group(function () {
 
     // Лента: новые объекты друзей
     Route::get('/feed', [FeedController::class, 'index'])->name('feed');
+
+    // Профиль: токены для REST API
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::post('/profile/tokens', [ProfileController::class, 'storeToken'])->name('profile.tokens.store');
+    Route::delete('/profile/tokens/{tokenId}', [ProfileController::class, 'destroyToken'])->name('profile.tokens.destroy');
 
     // Дружба: добавить в друзья и удалить из друзей
     Route::post('/users/{user:username}/friend', [FriendController::class, 'store'])->name('friends.store');

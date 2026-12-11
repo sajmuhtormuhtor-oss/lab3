@@ -37,6 +37,16 @@
                         <a class="nav-link @if (request()->routeIs('users.*')) active @endif"
                            href="{{ route('users.index') }}">Пользователи</a>
                     </li>
+                    {{-- Только администратор: удалённые объекты и их число --}}
+                    @can('restore-cup-winner')
+                        <li class="nav-item">
+                            <a class="nav-link @if (request()->routeIs('trash.*')) active @endif"
+                               href="{{ route('trash.index') }}">
+                                Удалённые
+                                <span class="badge text-bg-danger">{{ \App\Models\CupWinner::onlyTrashed()->count() }}</span>
+                            </a>
+                        </li>
+                    @endcan
                 @endauth
                 <li class="nav-item"><a class="nav-link" href="#footer">Контакты</a></li>
             </ul>
@@ -47,7 +57,7 @@
                         <a class="btn btn-accent" href="{{ route('cup-winners.create') }}">Добавить</a>
                     @endcan
 
-                    {{-- Меню пользователя: имя и кнопка выхода --}}
+                    {{-- Меню пользователя: профиль и кнопка выхода --}}
                     <div class="dropdown">
                         <button class="btn btn-outline-light dropdown-toggle" type="button"
                                 data-bs-toggle="dropdown" aria-expanded="false">
@@ -57,6 +67,8 @@
                             @endif
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ route('profile.show') }}">Профиль и API-токены</a></li>
+                            <li><hr class="dropdown-divider"></li>
                             <li>
                                 {{-- Выход только через POST-запрос с CSRF-токеном --}}
                                 <form method="POST" action="{{ route('logout') }}">
