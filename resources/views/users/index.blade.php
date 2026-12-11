@@ -13,6 +13,7 @@
                class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
                 <span>
                     {{ $user->name }}
+                    <span class="text-secondary">{{ '@' . $user->username }}</span>
                     @if (Auth::id() === $user->id)
                         <span class="text-secondary">(это вы)</span>
                     @endif

@@ -26,7 +26,8 @@ Route::middleware('auth')->group(function () {
 
     // Пользователи и их объекты
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
-    Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
+    // {user:username} — искать пользователя не по id, а по колонке username: /users/anna
+    Route::get('/users/{user:username}', [UserController::class, 'show'])->name('users.show');
 });
 
 // Просмотр списка и одного объекта доступен всем.

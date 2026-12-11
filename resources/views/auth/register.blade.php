@@ -17,6 +17,17 @@
         </div>
 
         <div class="mb-3">
+            <label for="username" class="form-label">Логин</label>
+            <input type="text" id="username" name="username" value="{{ old('username') }}"
+                   class="form-control @error('username') is-invalid @enderror"
+                   required maxlength="30" autocomplete="nickname">
+            <div class="form-text">Будет в адресе вашей страницы: /users/логин. Латиница, цифры, «-» и «_».</div>
+            @error('username')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="mb-3">
             <label for="email" class="form-label">Email</label>
             <input type="email" id="email" name="email" value="{{ old('email') }}"
                    class="form-control @error('email') is-invalid @enderror"
