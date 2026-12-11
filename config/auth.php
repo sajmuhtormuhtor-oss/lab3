@@ -40,8 +40,13 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
-    ],
 
+        // Охранник для REST API: пользователя определяет Passport по OAuth2-токену
+        'api' => [
+            'driver' => 'passport',
+            'provider' => 'users',
+        ],
+    ],
     /*
     |--------------------------------------------------------------------------
     | User Providers

@@ -8,11 +8,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
+use Laravel\Passport\Contracts\OAuthenticatable;
+use Laravel\Passport\HasApiTokens;
 
-class User extends Authenticatable
+// OAuthenticatable + HasApiTokens: пользователь может получать OAuth2-токены Passport
+class User extends Authenticatable implements OAuthenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -81,5 +85,20 @@ class User extends Authenticatable
     public function isFriendWith(User $user): bool
     {
         return $this->friends()->whereKey($user->id)->exists();
+    }
+
+    // id всех друзей. Запоминаем после первого запроса,
+    // чтобы для списка из 20 записей не делать 20 запросов к базе.
+    private ?Collection $friendIdsCache = null;
+
+    public function friendIds(): Collection
+    {
+        return $this->friendIdsCache ??= $this->friends()->pluck('users.id');
+    }
+
+    // Является ли пользователь с id $userId другом этого пользователя
+    public function hasFriend(?int $userId): bool
+    {
+        return $userId !== null && $this->friendIds()->contains($userId);
     }
 }
