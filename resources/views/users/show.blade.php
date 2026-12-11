@@ -6,7 +6,21 @@
 <main class="container py-4">
     <a href="{{ route('users.index') }}">&larr; Все пользователи</a>
 
-    <h1 class="page-title h2 my-3">Объекты пользователя {{ $user->name }}</h1>
+    <div class="d-flex flex-wrap align-items-center gap-3 my-3">
+        <h1 class="page-title h2 mb-0">Объекты пользователя {{ $user->name }}</h1>
+        @include('users._friend-button', ['isFriend' => Auth::user()->isFriendWith($user)])
+    </div>
+
+    {{-- Список друзей этого пользователя --}}
+    <p>
+        <i class="fa-solid fa-user-group me-1"></i>
+        Друзья:
+        @forelse ($friends as $friend)
+            <a href="{{ route('users.show', $friend) }}">{{ $friend->name }}</a>@if (! $loop->last), @endif
+        @empty
+            <span class="text-secondary">пока нет</span>
+        @endforelse
+    </p>
 
     @if ($showTrashed)
         <p class="text-secondary">В списке показаны и удалённые объекты (отмечены красной меткой).</p>
